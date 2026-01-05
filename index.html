@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bike Race - 2D Racing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 150, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(255, 255, 0, 0.1) 0%, transparent 50%);
+            animation: backgroundPulse 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes backgroundPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            max-height: 800px;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 
+                0 0 20px rgba(255, 0, 150, 0.5),
+                0 0 40px rgba(0, 255, 255, 0.3),
+                0 10px 60px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* HUD */
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #score, #speed {
+            background: linear-gradient(135deg, rgba(255, 0, 150, 0.2) 0%, rgba(0, 255, 255, 0.2) 100%);
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(0, 255, 255, 0.6),
+                0 0 30px rgba(255, 0, 150, 0.4);
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.5),
+                inset 0 0 15px rgba(255, 255, 255, 0.1);
+            animation: hudGlow 2s ease-in-out infinite alternate;
+            transition: all 0.3s ease;
+        }
+
+        @keyframes hudGlow {
+            0% {
+                box-shadow: 
+                    0 0 15px rgba(0, 255, 255, 0.5),
+                    inset 0 0 15px rgba(255, 255, 255, 0.1);
+            }
+            100% {
+                box-shadow: 
+                    0 0 25px rgba(255, 0, 150, 0.7),
+                    0 0 35px rgba(0, 255, 255, 0.5),
+                    inset 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        /* Start Screen */
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            color: white;
+            overflow: hidden;
+        }
+
+        #startScreen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle, rgba(255, 0, 150, 0.2) 0%, transparent 50%),
+                radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #startScreen h1 {
+            font-size: 56px;
+            margin-bottom: 30px;
+            text-shadow: 
+                0 0 10px rgba(255, 0, 150, 0.8),
+                0 0 20px rgba(255, 0, 150, 0.6),
+                0 0 30px rgba(255, 0, 150, 0.4),
+                0 0 40px rgba(0, 255, 255, 0.3),
+                0 5px 15px rgba(0, 0, 0, 0.8);
+            animation: titlePulse 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 3px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00, #ff00ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titlePulse 2s ease-in-out infinite, gradientShift 3s ease infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #startButton {
+            padding: 18px 50px;
+            font-size: 26px;
+            background: linear-gradient(135deg, #ff00ff 0%, #00ffff 50%, #ff00ff 100%);
+            background-size: 200% 200%;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 35px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(255, 0, 255, 0.6);
+            box-shadow: 
+                0 0 20px rgba(255, 0, 255, 0.6),
+                0 0 40px rgba(0, 255, 255, 0.4),
+                0 5px 20px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            animation: buttonGlow 2s ease-in-out infinite, gradientMove 3s ease infinite;
+            overflow: hidden;
+        }
+
+        #startButton::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes buttonGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 20px rgba(255, 0, 255, 0.6),
+                    0 0 40px rgba(0, 255, 255, 0.4),
+                    0 5px 20px rgba(0, 0, 0, 0.5);
+            }
+            50% {
+                box-shadow: 
+                    0 0 30px rgba(255, 0, 255, 0.9),
+                    0 0 60px rgba(0, 255, 255, 0.7),
+                    0 0 80px rgba(255, 255, 0, 0.3),
+                    0 5px 25px rgba(0, 0, 0, 0.6);
+            }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #startButton:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 0 40px rgba(255, 0, 255, 1),
+                0 0 60px rgba(0, 255, 255, 0.8),
+                0 0 100px rgba(255, 255, 0, 0.5),
+                0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        #startButton:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        /* Game Over Screen */
+        #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(10px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            color: white;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        #gameOverScreen.show {
+            display: flex;
+        }
+
+        #gameOverScreen h2 {
+            font-size: 52px;
+            margin-bottom: 25px;
+            text-shadow: 
+                0 0 15px rgba(255, 0, 0, 0.8),
+                0 0 30px rgba(255, 0, 0, 0.6),
+                0 0 45px rgba(255, 0, 0, 0.4),
+                0 5px 15px rgba(0, 0, 0, 0.8);
+            animation: gameOverPulse 1.5s ease-in-out infinite;
+            letter-spacing: 4px;
+        }
+
+        @keyframes gameOverPulse {
+            0%, 100% { 
+                transform: scale(1);
+                text-shadow: 
+                    0 0 15px rgba(255, 0, 0, 0.8),
+                    0 0 30px rgba(255, 0, 0, 0.6),
+                    0 0 45px rgba(255, 0, 0, 0.4);
+            }
+            50% { 
+                transform: scale(1.05);
+                text-shadow: 
+                    0 0 25px rgba(255, 0, 0, 1),
+                    0 0 50px rgba(255, 0, 0, 0.8),
+                    0 0 75px rgba(255, 0, 0, 0.6);
+            }
+        }
+
+        #finalScore {
+            font-size: 32px;
+            margin-bottom: 35px;
+            text-shadow: 
+                0 0 15px rgba(255, 215, 0, 0.8),
+                0 0 30px rgba(255, 215, 0, 0.6),
+                0 0 45px rgba(255, 215, 0, 0.4);
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: scoreGlow 2s ease-in-out infinite, scoreGradient 3s ease infinite;
+            font-weight: bold;
+        }
+
+        @keyframes scoreGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        @keyframes scoreGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #restartButton {
+            padding: 18px 50px;
+            font-size: 26px;
+            background: linear-gradient(135deg, #00ffff 0%, #0080ff 50%, #00ffff 100%);
+            background-size: 200% 200%;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            border-radius: 35px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(0, 255, 255, 0.6);
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.6),
+                0 0 40px rgba(0, 128, 255, 0.4),
+                0 5px 20px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: restartGlow 2s ease-in-out infinite, restartGradient 3s ease infinite;
+        }
+
+        #restartButton::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes restartGlow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 20px rgba(0, 255, 255, 0.6),
+                    0 0 40px rgba(0, 128, 255, 0.4),
+                    0 5px 20px rgba(0, 0, 0, 0.5);
+            }
+            50% {
+                box-shadow: 
+                    0 0 30px rgba(0, 255, 255, 0.9),
+                    0 0 60px rgba(0, 128, 255, 0.7),
+                    0 0 80px rgba(255, 255, 0, 0.3),
+                    0 5px 25px rgba(0, 0, 0, 0.6);
+            }
+        }
+
+        @keyframes restartGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #restartButton:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 0 40px rgba(0, 255, 255, 1),
+                0 0 60px rgba(0, 128, 255, 0.8),
+                0 0 100px rgba(255, 255, 0, 0.5),
+                0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        #restartButton:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        /* Mobile Controls */
+        #mobileControls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 20px;
+            z-index: 15;
+        }
+
+        @media (max-width: 768px) {
+            #mobileControls {
+                display: flex;
+            }
+        }
+
+        .controlButton {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            background: linear-gradient(135deg, rgba(255, 0, 150, 0.3) 0%, rgba(0, 255, 255, 0.3) 100%);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            touch-action: none;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(0, 255, 255, 0.6);
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.5),
+                inset 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        .controlButton:hover {
+            transform: scale(1.1);
+            box-shadow: 
+                0 0 25px rgba(255, 0, 150, 0.8),
+                0 0 35px rgba(0, 255, 255, 0.6),
+                inset 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .controlButton:active {
+            background: linear-gradient(135deg, rgba(255, 0, 150, 0.6) 0%, rgba(0, 255, 255, 0.6) 100%);
+            transform: scale(0.9);
+            box-shadow: 
+                0 0 30px rgba(255, 0, 150, 1),
+                0 0 50px rgba(0, 255, 255, 0.8),
+                inset 0 0 25px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Instructions */
+        #instructions {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            text-align: center;
+            pointer-events: none;
+            text-shadow: 
+                0 0 10px rgba(255, 255, 255, 0.6),
+                0 0 20px rgba(0, 255, 255, 0.4);
+            animation: instructionPulse 2s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes instructionPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            #instructions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- HUD -->
+        <div id="hud">
+            <div id="score">Score: 0</div>
+            <div id="speed">Speed: 0 km/h</div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen">
+            <h1>🏍️ BIKE RACE</h1>
+            <button id="startButton">Start Race</button>
+            <div id="instructions">Use ← → arrow keys to move</div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen">
+            <h2>GAME OVER</h2>
+            <div id="finalScore">Final Score: 0</div>
+            <button id="restartButton">Restart</button>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div id="mobileControls">
+            <button class="controlButton" id="leftButton">←</button>
+            <button class="controlButton" id="rightButton">→</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // GAME STATE MANAGEMENT
+        // ============================================
+        const gameState = {
+            MENU: 'menu',
+            PLAYING: 'playing',
+            GAME_OVER: 'game_over'
+        };
+
+        let currentState = gameState.MENU;
+        let score = 0;
+        let gameSpeed = 2;
+        let baseSpeed = 2;
+        let frameCount = 0;
+
+        // ============================================
+        // CANVAS SETUP
+        // ============================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('gameContainer');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // ============================================
+        // PLAYER (BIKE)
+        // ============================================
+        const player = {
+            x: 0,
+            y: 0,
+            width: 40,
+            height: 60,
+            lane: 1, // 0 = left, 1 = center, 2 = right
+            targetX: 0,
+            speed: 0.15,
+            tilt: 0, // For smooth leaning animation
+            lastLane: 1
+        };
+
+        function initPlayer() {
+            player.lane = 1;
+            player.lastLane = 1;
+            player.x = canvas.width / 2 - player.width / 2;
+            player.y = canvas.height - 150;
+            player.targetX = player.x;
+            player.tilt = 0;
+        }
+
+        function updatePlayer() {
+            // Smooth lane switching
+            const laneWidth = canvas.width / 3;
+            player.targetX = laneWidth * player.lane + (laneWidth - player.width) / 2;
+            
+            const dx = player.targetX - player.x;
+            player.x += dx * player.speed;
+            
+            // Smooth tilt animation when changing lanes
+            if (player.lane !== player.lastLane) {
+                const tiltDirection = player.lane > player.lastLane ? 1 : -1;
+                player.tilt = Math.max(-15, Math.min(15, player.tilt + tiltDirection * 2));
+                player.lastLane = player.lane;
+            } else {
+                // Return to center
+                if (Math.abs(player.tilt) > 0.5) {
+                    player.tilt *= 0.9;
+                } else {
+                    player.tilt = 0;
+                }
+            }
+        }
+
+        function drawPlayer() {
+            ctx.save();
+            
+            const bikeX = player.x + player.width / 2;
+            const bikeY = player.y + player.height / 2;
+            
+            // Apply tilt transformation
+            ctx.translate(bikeX, bikeY);
+            ctx.rotate((player.tilt * Math.PI) / 180);
+            ctx.translate(-bikeX, -bikeY);
+            
+            // Glow effect for bike
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#00ffff';
+            
+            // Main body with animated gradient
+            const gradientOffset = (frameCount * 2) % 360;
+            const bodyGradient = ctx.createLinearGradient(
+                player.x, player.y, 
+                player.x + player.width, 
+                player.y + player.height
+            );
+            bodyGradient.addColorStop(0, '#ff00ff');
+            bodyGradient.addColorStop(0.5, '#00ffff');
+            bodyGradient.addColorStop(1, '#ff00ff');
+            ctx.fillStyle = bodyGradient;
+            ctx.fillRect(player.x + 5, player.y + 10, player.width - 10, player.height - 20);
+            
+            // Body outline with glow
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#00ffff';
+            ctx.strokeRect(player.x + 5, player.y + 10, player.width - 10, player.height - 20);
+            
+            // Wheels with glow and rotation effect
+            const wheelRotation = frameCount * 0.2;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#ffff00';
+            ctx.fillStyle = '#222';
+            
+            // Rear wheels
+            ctx.save();
+            ctx.translate(player.x + 10, player.y + player.height - 10);
+            ctx.rotate(wheelRotation);
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            ctx.save();
+            ctx.translate(player.x + player.width - 10, player.y + player.height - 10);
+            ctx.rotate(wheelRotation);
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Front wheels
+            ctx.save();
+            ctx.translate(player.x + player.width - 10, player.y + 10);
+            ctx.rotate(wheelRotation);
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            ctx.save();
+            ctx.translate(player.x + 10, player.y + 10);
+            ctx.rotate(wheelRotation);
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            
+            // Wheel rims with glow
+            ctx.strokeStyle = '#ffff00';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#ffff00';
+            ctx.beginPath();
+            ctx.arc(player.x + 10, player.y + player.height - 10, 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(player.x + player.width - 10, player.y + player.height - 10, 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(player.x + player.width - 10, player.y + 10, 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(player.x + 10, player.y + 10, 6, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Rider head with glow
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#ffdbac';
+            ctx.fillStyle = '#ffdbac';
+            ctx.beginPath();
+            ctx.arc(bikeX, player.y + 5, 6, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Helmet with neon glow
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#00ffff';
+            ctx.beginPath();
+            ctx.arc(bikeX, player.y + 5, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Speed lines effect (motion blur)
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.4)';
+            ctx.lineWidth = 2;
+            const speedLineCount = Math.floor(gameSpeed);
+            for (let i = 0; i < speedLineCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(player.x - 15 - i * 8, player.y + 20 + i * 8);
+                ctx.lineTo(player.x - 8 - i * 5, player.y + 25 + i * 8);
+                ctx.stroke();
+            }
+            
+            ctx.restore();
+        }
+
+        // ============================================
+        // ROAD & ENVIRONMENT
+        // ============================================
+        let roadOffset = 0;
+        const laneWidth = canvas.width / 3;
+        const roadLineHeight = 40;
+        const roadLineGap = 20;
+
+        function drawRoad() {
+            // Enhanced sky gradient with neon colors
+            const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.6);
+            skyGradient.addColorStop(0, '#0a0a1a');
+            skyGradient.addColorStop(0.3, '#1a1a3e');
+            skyGradient.addColorStop(0.6, '#2a2a5e');
+            skyGradient.addColorStop(1, '#1a1a3e');
+            ctx.fillStyle = skyGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height * 0.6);
+            
+            // Road with gradient
+            const roadGradient = ctx.createLinearGradient(0, canvas.height * 0.6, 0, canvas.height);
+            roadGradient.addColorStop(0, '#1a1a1a');
+            roadGradient.addColorStop(0.5, '#0a0a0a');
+            roadGradient.addColorStop(1, '#1a1a1a');
+            ctx.fillStyle = roadGradient;
+            ctx.fillRect(0, canvas.height * 0.6, canvas.width, canvas.height * 0.4);
+            
+            // Road perspective lines with glow
+            const roadTop = canvas.height * 0.6;
+            const roadBottom = canvas.height;
+            const centerX = canvas.width / 2;
+            const perspectiveWidth = 200;
+            
+            // Left road edge with neon glow
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#ffff00';
+            ctx.strokeStyle = '#ffff00';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(centerX - perspectiveWidth, roadTop);
+            ctx.lineTo(centerX - laneWidth * 1.5, roadBottom);
+            ctx.stroke();
+            
+            // Right road edge with neon glow
+            ctx.beginPath();
+            ctx.moveTo(centerX + perspectiveWidth, roadTop);
+            ctx.lineTo(centerX + laneWidth * 1.5, roadBottom);
+            ctx.stroke();
+            
+            // Center line (dashed) with glow
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#ffff00';
+            ctx.strokeStyle = '#ffff00';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([roadLineHeight, roadLineGap]);
+            ctx.lineDashOffset = roadOffset;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, roadTop);
+            ctx.lineTo(centerX, roadBottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Lane dividers with glow
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#00ffff';
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([20, 20]);
+            ctx.lineDashOffset = roadOffset;
+            
+            // Left lane divider
+            ctx.beginPath();
+            ctx.moveTo(centerX - laneWidth, roadTop);
+            ctx.lineTo(centerX - laneWidth, roadBottom);
+            ctx.stroke();
+            
+            // Right lane divider
+            ctx.beginPath();
+            ctx.moveTo(centerX + laneWidth, roadTop);
+            ctx.lineTo(centerX + laneWidth, roadBottom);
+            ctx.stroke();
+            
+            ctx.setLineDash([]);
+            ctx.shadowBlur = 0;
+            
+            // Road grid pattern for depth
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const y = roadTop + (roadBottom - roadTop) * (i / 4);
+                ctx.beginPath();
+                ctx.moveTo(centerX - laneWidth * 1.5, y);
+                ctx.lineTo(centerX + laneWidth * 1.5, y);
+                ctx.stroke();
+            }
+            
+            // Update road scrolling
+            roadOffset += gameSpeed * 2;
+            if (roadOffset > roadLineHeight + roadLineGap) {
+                roadOffset = 0;
+            }
+        }
+
+        // ============================================
+        // OBSTACLES
+        // ============================================
+        const obstacles = [];
+        const obstacleTypes = ['car', 'cone', 'barrier'];
+        let obstacleSpawnTimer = 0;
+        const obstacleSpawnInterval = 120; // frames
+
+        function createObstacle() {
+            const lane = Math.floor(Math.random() * 3);
+            const type = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+            
+            obstacles.push({
+                x: 0,
+                y: -50,
+                lane: lane,
+                type: type,
+                width: 50,
+                height: type === 'car' ? 80 : type === 'cone' ? 40 : 60,
+                color: type === 'car' ? 
+                    ['#ff0000', '#0000ff', '#00ff00', '#ffff00'][Math.floor(Math.random() * 4)] :
+                    type === 'cone' ? '#ff8800' : '#888888'
+            });
+        }
+
+        function updateObstacles() {
+            // Spawn new obstacles
+            obstacleSpawnTimer++;
+            const spawnRate = Math.max(60, obstacleSpawnInterval - Math.floor(frameCount / 500));
+            
+            if (obstacleSpawnTimer >= spawnRate) {
+                obstacleSpawnTimer = 0;
+                createObstacle();
+            }
+            
+            // Update obstacle positions
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obstacle = obstacles[i];
+                const laneWidth = canvas.width / 3;
+                obstacle.x = laneWidth * obstacle.lane + (laneWidth - obstacle.width) / 2;
+                obstacle.y += gameSpeed;
+                
+                // Remove off-screen obstacles
+                if (obstacle.y > canvas.height) {
+                    obstacles.splice(i, 1);
+                    score += 10;
+                }
+            }
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                ctx.save();
+                ctx.translate(obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2);
+                
+                if (obstacle.type === 'car') {
+                    // Car glow effect
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = obstacle.color;
+                    
+                    // Draw car with gradient
+                    const carGradient = ctx.createLinearGradient(-obstacle.width / 2, -obstacle.height / 2, obstacle.width / 2, obstacle.height / 2);
+                    const lightColor = lightenColor(obstacle.color, 30);
+                    carGradient.addColorStop(0, obstacle.color);
+                    carGradient.addColorStop(0.5, lightColor);
+                    carGradient.addColorStop(1, obstacle.color);
+                    ctx.fillStyle = carGradient;
+                    ctx.fillRect(-obstacle.width / 2, -obstacle.height / 2, obstacle.width, obstacle.height);
+                    
+                    // Car outline
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.strokeRect(-obstacle.width / 2, -obstacle.height / 2, obstacle.width, obstacle.height);
+                    
+                    // Car windows with glow
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#00ffff';
+                    ctx.fillStyle = '#00aaff';
+                    ctx.fillRect(-obstacle.width / 2 + 5, -obstacle.height / 2 + 5, obstacle.width - 10, 15);
+                    ctx.fillRect(-obstacle.width / 2 + 5, obstacle.height / 2 - 20, obstacle.width - 10, 15);
+                    
+                    // Wheels with glow
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#ffff00';
+                    ctx.fillStyle = '#111';
+                    ctx.beginPath();
+                    ctx.arc(-obstacle.width / 2 + 8, -obstacle.height / 2 + 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(obstacle.width / 2 - 8, -obstacle.height / 2 + 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(-obstacle.width / 2 + 8, obstacle.height / 2 - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(obstacle.width / 2 - 8, obstacle.height / 2 - 5, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (obstacle.type === 'cone') {
+                    // Cone with glow
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = '#ff8800';
+                    ctx.fillStyle = obstacle.color;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -obstacle.height / 2);
+                    ctx.lineTo(-obstacle.width / 2, obstacle.height / 2);
+                    ctx.lineTo(obstacle.width / 2, obstacle.height / 2);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Cone stripes with glow
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(-obstacle.width / 4, -obstacle.height / 4);
+                    ctx.lineTo(obstacle.width / 4, obstacle.height / 4);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(obstacle.width / 4, -obstacle.height / 4);
+                    ctx.lineTo(-obstacle.width / 4, obstacle.height / 4);
+                    ctx.stroke();
+                } else {
+                    // Barrier with glow
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = '#888888';
+                    ctx.fillStyle = obstacle.color;
+                    ctx.fillRect(-obstacle.width / 2, -obstacle.height / 2, obstacle.width, obstacle.height);
+                    
+                    // Barrier stripes with neon glow
+                    ctx.shadowBlur = 20;
+                    ctx.shadowColor = '#ffff00';
+                    ctx.fillStyle = '#ffff00';
+                    for (let i = 0; i < 3; i++) {
+                        ctx.fillRect(-obstacle.width / 2, -obstacle.height / 2 + i * (obstacle.height / 3), obstacle.width, 6);
+                    }
+                }
+                
+                ctx.restore();
+            });
+        }
+
+        // Helper function to lighten colors
+        function lightenColor(color, percent) {
+            const num = parseInt(color.replace("#",""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.min(255, (num >> 16) + amt);
+            const G = Math.min(255, (num >> 8 & 0x00FF) + amt);
+            const B = Math.min(255, (num & 0x0000FF) + amt);
+            return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+        }
+
+        // ============================================
+        // COLLISION DETECTION
+        // ============================================
+        function checkCollisions() {
+            const playerRect = {
+                x: player.x + 10,
+                y: player.y + 10,
+                width: player.width - 20,
+                height: player.height - 20
+            };
+            
+            for (const obstacle of obstacles) {
+                const obstacleRect = {
+                    x: obstacle.x + 5,
+                    y: obstacle.y + 5,
+                    width: obstacle.width - 10,
+                    height: obstacle.height - 10
+                };
+                
+                if (playerRect.x < obstacleRect.x + obstacleRect.width &&
+                    playerRect.x + playerRect.width > obstacleRect.x &&
+                    playerRect.y < obstacleRect.y + obstacleRect.height &&
+                    playerRect.y + playerRect.height > obstacleRect.y) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // ============================================
+        // INPUT HANDLING
+        // ============================================
+        const keys = {};
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            if (e.key === 'ArrowLeft' && currentState === gameState.PLAYING) {
+                player.lane = Math.max(0, player.lane - 1);
+            }
+            if (e.key === 'ArrowRight' && currentState === gameState.PLAYING) {
+                player.lane = Math.min(2, player.lane + 1);
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Mobile controls
+        document.getElementById('leftButton').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (currentState === gameState.PLAYING) {
+                player.lane = Math.max(0, player.lane - 1);
+            }
+        });
+
+        document.getElementById('rightButton').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (currentState === gameState.PLAYING) {
+                player.lane = Math.min(2, player.lane + 1);
+            }
+        });
+
+        // Prevent default touch behavior
+        document.getElementById('leftButton').addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            if (currentState === gameState.PLAYING) {
+                player.lane = Math.max(0, player.lane - 1);
+            }
+        });
+
+        document.getElementById('rightButton').addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            if (currentState === gameState.PLAYING) {
+                player.lane = Math.min(2, player.lane + 1);
+            }
+        });
+
+        // ============================================
+        // UI CONTROLS
+        // ============================================
+        document.getElementById('startButton').addEventListener('click', startGame);
+        document.getElementById('restartButton').addEventListener('click', startGame);
+
+        function startGame() {
+            currentState = gameState.PLAYING;
+            score = 0;
+            gameSpeed = baseSpeed;
+            frameCount = 0;
+            obstacles.length = 0;
+            obstacleSpawnTimer = 0;
+            roadOffset = 0;
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').classList.remove('show');
+            
+            initPlayer();
+        }
+
+        // ============================================
+        // GAME LOOP
+        // ============================================
+        function update() {
+            if (currentState === gameState.PLAYING) {
+                frameCount++;
+                
+                // Increase difficulty over time
+                gameSpeed = baseSpeed + (frameCount / 1000) * 2;
+                gameSpeed = Math.min(gameSpeed, 8); // Cap max speed
+                
+                updatePlayer();
+                updateObstacles();
+                
+                // Check collisions
+                if (checkCollisions()) {
+                    currentState = gameState.GAME_OVER;
+                    document.getElementById('finalScore').textContent = `Final Score: ${score}`;
+                    document.getElementById('gameOverScreen').classList.add('show');
+                }
+                
+                // Update HUD
+                document.getElementById('score').textContent = `Score: ${score}`;
+                document.getElementById('speed').textContent = `Speed: ${Math.floor(gameSpeed * 20)} km/h`;
+            }
+        }
+
+        function render() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (currentState === gameState.PLAYING) {
+                drawRoad();
+                drawObstacles();
+                drawPlayer();
+                
+                // Add subtle scanline effect for arcade feel
+                ctx.fillStyle = 'rgba(0, 255, 255, 0.02)';
+                for (let i = 0; i < canvas.height; i += 4) {
+                    ctx.fillRect(0, i, canvas.width, 1);
+                }
+            }
+        }
+
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start game loop
+        gameLoop();
+    </script>
+</body>
+</html>
